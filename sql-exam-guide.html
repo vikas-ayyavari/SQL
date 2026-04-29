@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ANSI SQL Complete Exam Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Playfair+Display:wght@700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:         #09101e;
+    --bg2:        #0d1830;
+    --sidebar-bg: #080e1a;
+    --card:       rgba(255,255,255,0.035);
+    --card-hover: rgba(80,140,255,0.08);
+    --border:     #182a42;
+    --border-hi:  #2a4870;
+    --accent:     #4a9eff;
+    --accent2:    #38d98a;
+    --accent3:    #f5c842;
+    --text:       #c8d8ee;
+    --text-dim:   #7a94b0;
+    --text-code:  #a8d8b8;
+    --heading:    #7ab8ff;
+    --q-ans:      #90d4a8;
+    --tag-bg:     rgba(74,158,255,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(90deg, #0a1a38 0%, #0e2210 100%);
+    border-bottom: 1px solid var(--border-hi);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  header .logo { font-size: 32px; }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  header p { font-size: 12px; color: #6a9a6a; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  nav {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 10px 0;
+  }
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-thumb { background: #1a3050; border-radius: 4px; }
+  .nav-item {
+    display: block;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    font-family: 'Source Serif 4', serif;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: #aaccee; background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--accent);
+    background: rgba(74,158,255,0.08);
+    border-left-color: var(--accent);
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 36px;
+  }
+  main::-webkit-scrollbar { width: 5px; }
+  main::-webkit-scrollbar-thumb { background: #1a3050; border-radius: 4px; }
+
+  .section { display: none; animation: fadeIn 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--heading);
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-hi);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border-hi); }
+  .card-head {
+    background: rgba(60,110,180,0.12);
+    padding: 10px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: #88bbff;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.3px;
+  }
+  .card-body {
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.8px;
+    color: var(--text-code);
+    white-space: pre-wrap;
+    line-height: 1.7;
+  }
+
+  /* ── Q&A ── */
+  .qa-intro {
+    background: rgba(245,200,66,0.07);
+    border: 1px solid #4a3800;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #d4aa44;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .qa-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .qa-item:hover { border-color: var(--border-hi); }
+  .qa-item.open { border-color: #3a6aaa; }
+  .qa-q {
+    padding: 11px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .qa-num {
+    background: #0e2a4a;
+    color: #6699cc;
+    border-radius: 50%;
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .qa-text { color: #bdd4f0; font-size: 13.5px; line-height: 1.5; flex: 1; }
+  .qa-arrow { color: #4a6a8a; font-size: 14px; flex-shrink: 0; margin-top: 2px; transition: transform 0.2s; }
+  .qa-item.open .qa-arrow { transform: rotate(180deg); }
+  .qa-a {
+    display: none;
+    padding: 12px 14px 14px 50px;
+    background: rgba(0,20,40,0.4);
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--q-ans);
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+  .qa-item.open .qa-a { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🗄️</div>
+  <div>
+    <h1>ANSI SQL — Complete Exam Reference</h1>
+    <p>Theory · Practical · Top 30 Questions &nbsp;|&nbsp; SQL-86 → SQL:2023</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+
+<script>
+const sections = [
+  {
+    id:"history", title:"📜 History & Standards",
+    content:[
+      { h:"What is ANSI SQL?",
+        b:`SQL (Structured Query Language) is the standard language for Relational Database Management Systems (RDBMS). Developed in the 1970s at IBM by Donald Chamberlin and Raymond Boyce, originally called SEQUEL.
+
+ANSI (American National Standards Institute) standardized SQL to ensure portability across different vendors.` },
+      { h:"SQL Standards Timeline",
+        b:`• SQL-86  (SQL1) — First ANSI standard. Basic SELECT, INSERT, UPDATE, DELETE
+• SQL-89         — Minor revision, referential integrity added
+• SQL-92  (SQL2) — Major: JOINs, subqueries, CASE, CAST, transaction isolation levels
+• SQL:1999(SQL3) — Object-relational, recursive queries (WITH), triggers, stored procedures
+• SQL:2003       — Window functions, XML, MERGE statement, sequences
+• SQL:2008       — TRUNCATE, FETCH FIRST, partitioned JOIN
+• SQL:2011       — Temporal data support
+• SQL:2016       — JSON support, polymorphic table functions
+• SQL:2023       — Property Graph Queries, multi-dimensional arrays` },
+      { h:"SQL Dialects vs ANSI SQL",
+        b:`ANSI SQL is the portable standard. Each vendor extends it:
+• MySQL       — AUTO_INCREMENT, LIMIT
+• PostgreSQL  — SERIAL, RETURNING, rich window functions
+• Oracle      — ROWNUM, CONNECT BY, DUAL table
+• SQL Server  — TOP, IDENTITY, GETDATE()
+• SQLite      — Lightweight, loosely typed
+
+Exam tip: ANSI SQL questions focus on portable syntax, not vendor-specific extensions.` }
+    ]
+  },
+  {
+    id:"datatypes", title:"🔢 Data Types",
+    content:[
+      { h:"Numeric Types",
+        b:`• INTEGER / INT      — Whole numbers, 4 bytes
+• SMALLINT          — Smaller integer, 2 bytes
+• BIGINT            — Large integer, 8 bytes
+• DECIMAL(p,s) / NUMERIC(p,s) — Exact decimal. p=total digits, s=after decimal. Use for money.
+• FLOAT / REAL / DOUBLE PRECISION — Approximate floating point. Avoid for money.
+
+Example: DECIMAL(10, 2) → stores up to 99999999.99` },
+      { h:"String / Character Types",
+        b:`• CHAR(n)     — Fixed-length. Always uses n bytes. Padded with spaces. Good for 'US','IN'.
+• VARCHAR(n)  — Variable-length. Stores actual length + 1-2 bytes overhead. Most common.
+• TEXT / CLOB — Large text. No fixed length limit.
+• NCHAR / NVARCHAR — Unicode variants (Chinese, Arabic, etc.)
+
+Key difference: CHAR(10) storing 'Hi' → 10 bytes. VARCHAR(10) storing 'Hi' → 2 bytes.` },
+      { h:"Date & Time Types",
+        b:`• DATE      — Stores date only.      Format: YYYY-MM-DD
+• TIME      — Stores time only.      Format: HH:MM:SS
+• TIMESTAMP — Stores date + time.   Format: YYYY-MM-DD HH:MM:SS
+• INTERVAL  — Duration (e.g., INTERVAL '3' MONTH)
+
+Note: TIMESTAMP WITH TIME ZONE (SQL:1999) stores timezone offset.` },
+      { h:"Other Important Types",
+        b:`• BOOLEAN — TRUE / FALSE / NULL (SQL:1999+)
+• BLOB / BINARY — Binary objects (images, files)
+• BIT(n)        — Bit strings
+• XML           — Native XML (SQL:2003)
+• JSON          — Native JSON (SQL:2016; widely in PostgreSQL/MySQL)
+• NULL          — NOT a type. Special marker meaning "unknown/missing". NULL ≠ 0 ≠ ''` }
+    ]
+  },
+  {
+    id:"ddl", title:"🏗️ DDL — Data Definition",
+    content:[
+      { h:"What is DDL?",
+        b:`DDL statements define the database STRUCTURE (schema). They auto-commit in most DBs — cannot be rolled back.
+
+DDL Commands: CREATE · ALTER · DROP · TRUNCATE · RENAME · COMMENT` },
+      { h:"CREATE TABLE",
+        b:`CREATE TABLE Employees (
+  emp_id    INTEGER       NOT NULL,
+  name      VARCHAR(100)  NOT NULL,
+  dept_id   INTEGER,
+  salary    DECIMAL(10,2) DEFAULT 0.00,
+  hire_date DATE,
+  CONSTRAINT pk_emp  PRIMARY KEY (emp_id),
+  CONSTRAINT fk_dept FOREIGN KEY (dept_id)
+             REFERENCES Departments(dept_id)
+);
+
+• NOT NULL  — column cannot be NULL
+• DEFAULT   — value used when not specified
+• CONSTRAINT — named rule enforced on data` },
+      { h:"ALTER TABLE",
+        b:`-- Add a column
+ALTER TABLE Employees ADD COLUMN email VARCHAR(200);
+
+-- Drop a column
+ALTER TABLE Employees DROP COLUMN email;
+
+-- Modify column type
+ALTER TABLE Employees ALTER COLUMN salary DECIMAL(12,2);
+
+-- Add constraint
+ALTER TABLE Employees ADD CONSTRAINT uq_email UNIQUE (email);
+
+-- Drop constraint
+ALTER TABLE Employees DROP CONSTRAINT uq_email;` },
+      { h:"DROP vs TRUNCATE vs DELETE",
+        b:`• DROP TABLE    — Removes entire table (structure + data). Permanent. DDL.
+• TRUNCATE TABLE — Removes ALL rows instantly, keeps structure. DDL. Faster than DELETE.
+• DELETE FROM   — Removes rows one by one. DML. Has WHERE. Can be rolled back.
+
+Critical exam distinction:
+  DELETE   → DML · can rollback · fires triggers · WHERE clause · slower
+  TRUNCATE → DDL · no rollback · no triggers · removes all rows · faster
+  DROP     → DDL · removes the table itself entirely` },
+      { h:"Schemas & Namespacing",
+        b:`A schema is a logical namespace inside a database.
+
+CREATE SCHEMA hr_schema;
+CREATE TABLE hr_schema.Employees (...);
+SELECT * FROM hr_schema.Employees;
+
+Full qualified name (ANSI): catalog.schema.table
+Example: mydb.hr_schema.Employees` }
+    ]
+  },
+  {
+    id:"constraints", title:"🔒 Constraints & Integrity",
+    content:[
+      { h:"Types of Constraints",
+        b:`1. PRIMARY KEY  — Uniquely identifies each row. Implies NOT NULL + UNIQUE. One per table.
+2. FOREIGN KEY   — References PK of another table. Enforces referential integrity.
+3. UNIQUE        — All values must be distinct. NULLs usually allowed (multiple NULLs OK).
+4. NOT NULL      — Column must always have a value.
+5. CHECK         — Boolean condition every row must satisfy.
+6. DEFAULT       — Fallback value when none is provided.` },
+      { h:"CHECK Constraint Example",
+        b:`CREATE TABLE Products (
+  product_id INTEGER PRIMARY KEY,
+  price      DECIMAL(10,2) CHECK (price >= 0),
+  category   VARCHAR(20)   CHECK (category IN ('Electronics','Clothing','Food')),
+  stock      INTEGER       CHECK (stock >= 0)
+);` },
+      { h:"Referential Integrity — ON DELETE / ON UPDATE",
+        b:`FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+  ON DELETE CASCADE    -- delete child rows automatically
+  ON DELETE SET NULL   -- set FK column to NULL
+  ON DELETE RESTRICT   -- block deletion if children exist
+  ON DELETE NO ACTION  -- default; like RESTRICT but deferred
+  ON UPDATE CASCADE    -- propagate PK change to FK column
+
+Example:
+ALTER TABLE Employees
+  ADD CONSTRAINT fk_dept
+  FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+  ON DELETE CASCADE ON UPDATE CASCADE;` },
+      { h:"Three Types of Data Integrity",
+        b:`• Domain Integrity    — Valid values for a column (type, CHECK, NOT NULL, DEFAULT)
+• Entity Integrity    — Each row uniquely identifiable (PRIMARY KEY)
+• Referential Integrity — Relationships between tables valid (FOREIGN KEY)
+
+These three together form the foundation of relational database integrity.` }
+    ]
+  },
+  {
+    id:"dml", title:"✏️ DML — Data Manipulation",
+    content:[
+      { h:"INSERT",
+        b:`-- Single row
+INSERT INTO Employees (emp_id, name, dept_id, salary)
+VALUES (101, 'Vikas', 10, 75000.00);
+
+-- Multiple rows (SQL:2003+)
+INSERT INTO Employees (emp_id, name, salary)
+VALUES (102, 'Riya', 65000),
+       (103, 'Arjun', 70000);
+
+-- From SELECT
+INSERT INTO EmployeeArchive
+SELECT * FROM Employees WHERE hire_date < '2020-01-01';` },
+      { h:"UPDATE",
+        b:`-- Update single column
+UPDATE Employees SET salary = 80000 WHERE emp_id = 101;
+
+-- Update multiple columns
+UPDATE Employees
+SET salary = salary * 1.10, dept_id = 20
+WHERE dept_id = 10;
+
+-- Update with subquery
+UPDATE Employees
+SET salary = (SELECT AVG(salary) FROM Employees)
+WHERE dept_id = 30;
+
+⚠️ Always use WHERE — omitting it updates ALL rows!` },
+      { h:"DELETE",
+        b:`DELETE FROM Employees WHERE emp_id = 101;
+
+-- With subquery
+DELETE FROM Employees
+WHERE dept_id IN (
+  SELECT dept_id FROM Departments WHERE location = 'Closed'
+);
+
+⚠️ DELETE without WHERE removes all rows. Use TRUNCATE for mass deletes.` },
+      { h:"MERGE — Upsert (SQL:2003)",
+        b:`MERGE INTO Employees AS target
+USING NewHires AS source
+ON target.emp_id = source.emp_id
+WHEN MATCHED THEN
+  UPDATE SET target.salary = source.salary
+WHEN NOT MATCHED THEN
+  INSERT (emp_id, name, salary)
+  VALUES (source.emp_id, source.name, source.salary);
+
+MERGE combines INSERT + UPDATE in one statement. Very useful for ETL / sync.` }
+    ]
+  },
+  {
+    id:"select", title:"🔍 SELECT & Query Clauses",
+    content:[
+      { h:"SQL Execution Order (Critical!)",
+        b:`Written order:   SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY
+
+Execution order:
+  1. FROM / JOINs    — identify data source
+  2. WHERE           — filter rows before grouping
+  3. GROUP BY        — group remaining rows
+  4. HAVING          — filter groups
+  5. SELECT          — compute expressions & aliases
+  6. DISTINCT        — remove duplicates
+  7. ORDER BY        — sort final result
+  8. LIMIT / OFFSET  — paginate
+
+⚡ You CANNOT use SELECT aliases in WHERE —
+   aliases are created at step 5, but WHERE runs at step 2!` },
+      { h:"WHERE Clause & Operators",
+        b:`Comparison: =  <>  !=  <  >  <=  >=
+Logical:    AND  OR  NOT
+Range:      BETWEEN x AND y       (inclusive on BOTH ends)
+List:       IN (val1, val2, ...)  / NOT IN (...)
+Pattern:    LIKE 'pattern'        % = any chars,  _ = one char
+Null check: IS NULL / IS NOT NULL ← NEVER use = NULL
+
+Examples:
+WHERE salary BETWEEN 50000 AND 80000
+WHERE name LIKE 'V%'         -- starts with V
+WHERE name LIKE '_ikas'      -- exactly 5 chars, second is 'i'
+WHERE dept_id IN (10, 20, 30)
+WHERE manager_id IS NULL     -- top-level managers` },
+      { h:"GROUP BY & HAVING",
+        b:`SELECT dept_id,
+       COUNT(*)    AS headcount,
+       AVG(salary) AS avg_sal
+FROM Employees
+GROUP BY dept_id
+HAVING COUNT(*) > 5;
+
+Rules:
+• Every non-aggregated column in SELECT must be in GROUP BY
+• WHERE filters rows BEFORE grouping; HAVING filters AFTER
+• HAVING can use aggregates; WHERE cannot
+
+Aggregate functions: COUNT(*), COUNT(col), SUM(), AVG(), MIN(), MAX()` },
+      { h:"ORDER BY, LIMIT & Pagination",
+        b:`SELECT name, dept_id, salary
+FROM Employees
+ORDER BY dept_id ASC, salary DESC;
+
+-- Pagination (ANSI SQL:2008)
+SELECT * FROM Employees
+ORDER BY salary DESC
+OFFSET 10 ROWS
+FETCH FIRST 10 ROWS ONLY;
+
+-- MySQL equivalent
+SELECT * FROM Employees ORDER BY salary DESC LIMIT 10 OFFSET 10;
+
+NULL sorting: NULLs first with ASC by default in most DBs.
+Control with: NULLS FIRST / NULLS LAST (SQL:2003)` },
+      { h:"DISTINCT & COUNT(DISTINCT)",
+        b:`SELECT DISTINCT dept_id FROM Employees;
+-- Returns unique department IDs
+
+-- DISTINCT on multiple columns — applies to full row combination
+SELECT DISTINCT dept_id, job_title FROM Employees;
+-- unique (dept_id, job_title) pairs
+
+-- COUNT(DISTINCT col) — count unique non-null values
+SELECT COUNT(DISTINCT dept_id) FROM Employees;
+
+-- SELECT ALL is default
+SELECT ALL dept_id FROM Employees;  -- includes duplicates` }
+    ]
+  },
+  {
+    id:"joins", title:"🔗 JOINs",
+    content:[
+      { h:"Types of JOINs",
+        b:`INNER JOIN      — Rows matching in BOTH tables only. Non-matches excluded.
+LEFT OUTER JOIN — ALL left rows + matching right. NULL for non-matches from right.
+RIGHT OUTER JOIN— ALL right rows + matching left. NULL for non-matches from left.
+FULL OUTER JOIN — ALL rows from both tables. NULL where no match on either side.
+CROSS JOIN      — Cartesian product. Every row × every row. No ON condition.
+SELF JOIN       — A table joined with itself (hierarchies, manager-employee).
+NATURAL JOIN    — Auto-joins on same-named columns. Risky; avoid in production.` },
+      { h:"JOIN Syntax Examples",
+        b:`-- INNER JOIN
+SELECT e.name, d.dept_name
+FROM Employees e
+INNER JOIN Departments d ON e.dept_id = d.dept_id;
+
+-- LEFT JOIN — find employees without a department
+SELECT e.name, d.dept_name
+FROM Employees e
+LEFT JOIN Departments d ON e.dept_id = d.dept_id
+WHERE d.dept_id IS NULL;
+
+-- SELF JOIN — find manager names
+SELECT e.name AS employee, m.name AS manager
+FROM Employees e
+LEFT JOIN Employees m ON e.manager_id = m.emp_id;
+
+-- CROSS JOIN
+SELECT c.color, s.size FROM Colors c CROSS JOIN Sizes s;` },
+      { h:"JOIN vs Subquery — When to Use What",
+        b:`• JOINs — generally efficient for simple lookups (optimizer uses indexes well)
+• Correlated subqueries — execute once per row; slow on large datasets
+• EXISTS — often faster than IN for large subqueries (stops at first match)
+• Derived tables / CTEs — improve readability; similar performance to subqueries
+
+Exam focus: understand the logic, not vendor optimizer internals.` }
+    ]
+  },
+  {
+    id:"subqueries", title:"📦 Subqueries & CTEs",
+    content:[
+      { h:"Subquery Types",
+        b:`1. Scalar Subquery — Returns exactly 1 row, 1 column. Used in SELECT or WHERE.
+   SELECT name,
+     (SELECT dept_name FROM Departments d WHERE d.dept_id = e.dept_id) AS dept
+   FROM Employees e;
+
+2. Row Subquery — Returns 1 row, multiple columns.
+   WHERE (dept_id, salary) = (SELECT dept_id, salary FROM ... WHERE ...)
+
+3. Table Subquery (Derived Table) — Full result set; used in FROM.
+   SELECT * FROM (
+     SELECT dept_id, AVG(salary) avg_sal
+     FROM Employees GROUP BY dept_id
+   ) AS dept_avgs;
+
+4. Correlated Subquery — References outer query. Runs once per outer row.
+   SELECT name FROM Employees e
+   WHERE salary > (
+     SELECT AVG(salary) FROM Employees WHERE dept_id = e.dept_id
+   );` },
+      { h:"IN vs EXISTS vs ANY vs ALL",
+        b:`-- IN: value in list/subquery result
+WHERE dept_id IN (SELECT dept_id FROM Departments WHERE location = 'Hyd')
+
+-- EXISTS: any rows returned? (faster for large sets; stops at first match)
+WHERE EXISTS (SELECT 1 FROM Orders o WHERE o.emp_id = e.emp_id)
+
+-- ANY / SOME: true if condition holds for at least one value
+WHERE salary > ANY (SELECT salary FROM Employees WHERE dept_id = 20)
+-- salary > minimum salary in dept 20
+
+-- ALL: true if condition holds for every value
+WHERE salary > ALL (SELECT salary FROM Employees WHERE dept_id = 20)
+-- salary > maximum salary in dept 20
+
+⚠️ NOT IN fails silently if subquery returns any NULL!
+   Use NOT EXISTS for safety.` },
+      { h:"CTEs — WITH Clause",
+        b:`-- Basic CTE
+WITH DeptAvg AS (
+  SELECT dept_id, AVG(salary) AS avg_sal
+  FROM Employees GROUP BY dept_id
+)
+SELECT e.name, e.salary, d.avg_sal
+FROM Employees e
+JOIN DeptAvg d ON e.dept_id = d.dept_id
+WHERE e.salary > d.avg_sal;
+
+-- Multiple CTEs
+WITH
+  HighEarners AS (SELECT * FROM Employees WHERE salary > 100000),
+  SeniorDepts AS (SELECT dept_id FROM Departments WHERE founded < 2000)
+SELECT h.name FROM HighEarners h
+WHERE h.dept_id IN (SELECT dept_id FROM SeniorDepts);` },
+      { h:"Recursive CTE (SQL:1999) — Hierarchies",
+        b:`WITH RECURSIVE OrgChart AS (
+  -- Anchor: root (no manager)
+  SELECT emp_id, name, manager_id, 1 AS level
+  FROM Employees WHERE manager_id IS NULL
+  UNION ALL
+  -- Recursive: employees of employees
+  SELECT e.emp_id, e.name, e.manager_id, oc.level + 1
+  FROM Employees e
+  JOIN OrgChart oc ON e.manager_id = oc.emp_id
+)
+SELECT * FROM OrgChart ORDER BY level;
+
+Use cases: org charts, category trees, bill of materials, graph traversal.` }
+    ]
+  },
+  {
+    id:"window", title:"🪟 Window Functions",
+    content:[
+      { h:"What Are Window Functions?",
+        b:`Window functions compute values across rows related to the current row WITHOUT collapsing them (unlike GROUP BY).
+
+Syntax:
+  function_name() OVER (
+    [PARTITION BY col1, col2]  -- groups (like GROUP BY but rows preserved)
+    [ORDER BY col3]            -- ordering within partition
+    [ROWS/RANGE BETWEEN ...]   -- frame specification
+  )
+
+Introduced SQL:2003. Supported: PostgreSQL, Oracle, SQL Server, MySQL 8+.` },
+      { h:"Ranking Functions",
+        b:`SELECT name, dept_id, salary,
+  ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS row_num,
+  RANK()       OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk,
+  DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS dense_rnk,
+  NTILE(4)     OVER (ORDER BY salary)                           AS quartile
+FROM Employees;
+
+ROW_NUMBER  → always unique sequential  (1,2,3,4,5)
+RANK        → ties same rank, gaps      (1,1,3,4)
+DENSE_RANK  → ties same rank, no gaps   (1,1,2,3)
+NTILE(n)    → divides rows into n equal buckets` },
+      { h:"Aggregate Window Functions",
+        b:`SELECT name, dept_id, salary,
+  SUM(salary) OVER (PARTITION BY dept_id)                 AS dept_total,
+  AVG(salary) OVER (PARTITION BY dept_id)                 AS dept_avg,
+  COUNT(*)    OVER (PARTITION BY dept_id)                 AS dept_count,
+  -- Running total
+  SUM(salary) OVER (ORDER BY hire_date
+    ROWS UNBOUNDED PRECEDING)                             AS running_total,
+  -- 3-row moving average
+  AVG(salary) OVER (ORDER BY hire_date
+    ROWS 2 PRECEDING)                                     AS moving_avg_3
+FROM Employees;` },
+      { h:"LAG, LEAD, FIRST_VALUE, LAST_VALUE",
+        b:`SELECT name, salary, hire_date,
+  LAG(salary, 1, 0)   OVER (ORDER BY hire_date) AS prev_salary,
+  LEAD(salary, 1, 0)  OVER (ORDER BY hire_date) AS next_salary,
+  FIRST_VALUE(salary) OVER (ORDER BY salary DESC) AS highest,
+  LAST_VALUE(salary)  OVER (
+    ORDER BY salary DESC
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+  ) AS lowest
+FROM Employees;
+
+LAG  — previous row value (n positions back)
+LEAD — next row value (n positions forward)
+Great for: month-over-month change, comparing adjacent rows.` }
+    ]
+  },
+  {
+    id:"transactions", title:"💼 Transactions & ACID",
+    content:[
+      { h:"ACID Properties",
+        b:`Every DB transaction must satisfy ACID:
+
+A — Atomicity:   All operations succeed or NONE do. "All or nothing."
+                 Bank transfer: debit + credit both happen or both rollback.
+
+C — Consistency: Transaction moves DB from one valid state to another.
+                 All constraints (PK, FK, CHECK) must hold after.
+
+I — Isolation:   Concurrent transactions don't see each other's intermediate state.
+                 Behavior controlled by isolation level.
+
+D — Durability:  Once committed, data survives crashes.
+                 Ensured by Write-Ahead Logging (WAL) and disk persistence.` },
+      { h:"TCL Commands",
+        b:`BEGIN / START TRANSACTION  — start a transaction
+COMMIT                     — permanently save all changes
+ROLLBACK                   — undo all changes since last BEGIN
+SAVEPOINT sp1              — named checkpoint within transaction
+ROLLBACK TO SAVEPOINT sp1  — partial rollback to checkpoint
+RELEASE SAVEPOINT sp1      — remove a savepoint
+
+Example:
+BEGIN;
+  UPDATE Accounts SET balance = balance - 500 WHERE account_id = 1;
+  SAVEPOINT after_debit;
+  UPDATE Accounts SET balance = balance + 500 WHERE account_id = 2;
+COMMIT;
+
+-- If second update fails:
+  ROLLBACK TO SAVEPOINT after_debit;` },
+      { h:"Isolation Levels (SQL-92)",
+        b:`SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+Levels (weakest → strongest):
+1. READ UNCOMMITTED — reads dirty (uncommitted) data. Fastest.
+2. READ COMMITTED   — reads only committed data. Default in Oracle, PostgreSQL.
+3. REPEATABLE READ  — same query returns same result within transaction.
+4. SERIALIZABLE     — transactions appear fully sequential. Slowest.
+
+Problem table:
+Level               Dirty  Non-repeat  Phantom
+READ UNCOMMITTED      ✓       ✓           ✓
+READ COMMITTED        ✗       ✓           ✓
+REPEATABLE READ       ✗       ✗           ✓
+SERIALIZABLE          ✗       ✗           ✗` },
+      { h:"Concurrency Problems Explained",
+        b:`Dirty Read        — T1 reads uncommitted data from T2. T2 rolls back → T1 has invalid data.
+
+Non-repeatable   — T1 reads a row. T2 updates & commits it.
+Read               T1 reads same row again → different value.
+
+Phantom Read     — T1 reads rows matching condition (salary > 50k).
+                   T2 inserts a new matching row & commits.
+                   T1 reads again → "phantom" new row appears.
+
+Lost Update      — T1 and T2 both read a value, both update.
+                   One update overwrites the other.` }
+    ]
+  },
+  {
+    id:"normalization", title:"📐 Normalization",
+    content:[
+      { h:"Why Normalize?",
+        b:`Normalization eliminates data redundancy and prevents anomalies:
+
+• Insert anomaly  — Can't insert data without unrelated data being present
+• Update anomaly  — Same data in multiple rows must be updated multiple times (risk of inconsistency)
+• Delete anomaly  — Deleting one record removes unintended data` },
+      { h:"Normal Forms — 1NF to BCNF",
+        b:`1NF (First Normal Form):
+• Atomic (indivisible) column values — no arrays, no multi-value cells
+• Each row is unique (has a primary key)
+• Each column has a single consistent data type
+
+2NF (Second Normal Form):
+• Must be in 1NF
+• No partial dependency — non-key attrs depend on the ENTIRE composite PK
+• Only applicable when table has a composite primary key
+
+3NF (Third Normal Form):
+• Must be in 2NF
+• No transitive dependency — non-key attrs depend ONLY on the PK
+• If emp_id → dept_id → dept_name: dept_name belongs in Departments table
+
+BCNF (Boyce-Codd NF):
+• Stricter 3NF — for every FD X→Y, X must be a superkey
+• Handles edge cases 3NF misses with overlapping candidate keys` },
+      { h:"4NF and 5NF",
+        b:`4NF (Fourth Normal Form):
+• Must be in BCNF
+• No multi-valued dependencies
+• If Employee has multiple Skills AND multiple Hobbies (independent facts)
+  → separate into Employee_Skills and Employee_Hobbies tables
+
+5NF (Fifth Normal Form / Project-Join NF):
+• Must be in 4NF
+• No join dependency — no lossless decomposition possible
+• Rarely required in practice
+
+Denormalization: Intentionally adding redundancy for read performance.
+Used in OLAP, data warehouses, reporting databases.` },
+      { h:"Functional Dependencies & Key Types",
+        b:`A → B  means "A functionally determines B"
+         for each unique value of A, exactly one value of B exists.
+
+Full dependency:     (A,B) → C  — C depends on BOTH A and B  (2NF requirement)
+Partial dependency:  (A,B) → C but A → C alone  (violates 2NF)
+Transitive dep.:     A → B → C, B is non-key    (violates 3NF)
+
+Candidate Key — minimal set of attributes uniquely identifying a row
+Super Key     — any set that includes a candidate key
+Primary Key   — chosen candidate key
+Surrogate Key — artificial ID column with no business meaning
+Natural Key   — key with real-world meaning (SSN, email)` }
+    ]
+  },
+  {
+    id:"indexes", title:"⚡ Indexes & Performance",
+    content:[
+      { h:"What is an Index?",
+        b:`An index is a separate data structure (usually B-tree) for fast row lookup.
+
+Without index: Full table scan → O(n)
+With index:    B-tree lookup  → O(log n)
+
+CREATE INDEX idx_emp_name ON Employees(name);
+CREATE UNIQUE INDEX idx_emp_email ON Employees(email);
+CREATE INDEX idx_comp ON Employees(dept_id, salary);  -- composite
+DROP INDEX idx_emp_name;` },
+      { h:"Index Types",
+        b:`Clustered Index     — Determines physical row order. One per table (usually PK).
+                              The actual data IS the index.
+Non-clustered Index — Separate B-tree with pointers to rows. Multiple allowed.
+Unique Index        — Enforces uniqueness. Auto-created with UNIQUE/PK constraint.
+Composite Index     — Multiple columns. Column ORDER matters! Leftmost prefix rule.
+Covering Index      — Includes all columns a query needs → no table lookup needed.
+Full-text Index     — For text search. Regular B-tree can't handle LIKE '%word%'.
+Partial/Filtered    — Index on subset of rows (e.g., WHERE status = 'active').` },
+      { h:"When Indexes Help vs Hurt",
+        b:`Indexes HELP:
+✓ High-cardinality columns (many distinct values — email, emp_id)
+✓ Columns in WHERE, JOIN ON, ORDER BY frequently
+✓ Foreign key columns (speeds JOIN lookups)
+
+Indexes HURT / don't help:
+✗ Small tables — full scan faster than index overhead
+✗ Low-cardinality columns (gender M/F — returns 50% of rows anyway)
+✗ Heavy INSERT/UPDATE/DELETE workloads — all indexes must be updated
+✗ LIKE '%word%' — leading wildcard disables index  (LIKE 'word%' CAN use index)
+
+Exam tip: More indexes ≠ better. Read speed vs write overhead trade-off.` }
+    ]
+  },
+  {
+    id:"views", title:"👁️ Views, Procs & Triggers",
+    content:[
+      { h:"Views",
+        b:`A view is a saved SELECT query acting as a virtual table. No physical data stored.
+
+CREATE VIEW HighEarners AS
+SELECT emp_id, name, salary, dept_id
+FROM Employees WHERE salary > 80000;
+
+SELECT * FROM HighEarners WHERE dept_id = 10;
+DROP VIEW HighEarners;
+
+Benefits: security (hide columns), simplify complex queries, abstraction layer.
+Updatable view: can INSERT/UPDATE if view maps to one table with all NOT NULL cols.` },
+      { h:"Materialized View",
+        b:`Materialized View stores the result PHYSICALLY, refreshed on schedule.
+
+CREATE MATERIALIZED VIEW mv_dept_summary AS
+  SELECT dept_id, COUNT(*), AVG(salary)
+  FROM Employees GROUP BY dept_id;
+
+Regular View      → always fresh, slower (re-runs query each time)
+Materialized View → fast reads, potentially stale (refreshed periodically)
+
+REFRESH MATERIALIZED VIEW mv_dept_summary;  -- manual refresh` },
+      { h:"Stored Procedures vs Functions",
+        b:`Stored Procedure:
+CREATE PROCEDURE GiveRaise(IN dept INTEGER, IN pct DECIMAL)
+BEGIN
+  UPDATE Employees SET salary = salary * (1 + pct/100)
+  WHERE dept_id = dept;
+END;
+CALL GiveRaise(10, 15);  -- 15% raise to dept 10
+
+Function:
+CREATE FUNCTION GetAnnualSalary(emp INTEGER) RETURNS DECIMAL
+BEGIN
+  RETURN (SELECT salary * 12 FROM Employees WHERE emp_id = emp);
+END;
+SELECT name, GetAnnualSalary(emp_id) AS annual FROM Employees;
+
+Procedure: CALL; can use COMMIT/ROLLBACK; OUT params; business logic
+Function:  used in SELECT; must RETURN; cannot manage transactions` },
+      { h:"Triggers",
+        b:`A trigger auto-executes in response to a table event.
+
+CREATE TRIGGER log_salary_change
+AFTER UPDATE ON Employees
+FOR EACH ROW
+WHEN (OLD.salary <> NEW.salary)
+BEGIN
+  INSERT INTO SalaryAudit(emp_id, old_sal, new_sal, changed_at)
+  VALUES (NEW.emp_id, OLD.salary, NEW.salary, CURRENT_TIMESTAMP);
+END;
+
+Timing: BEFORE | AFTER
+Event:  INSERT | UPDATE | DELETE
+FOR EACH ROW       — fires once per affected row
+FOR EACH STATEMENT — fires once per SQL statement
+
+Use: auditing, complex rules, cascading. Caution: hidden logic, hard to debug.` }
+    ]
+  },
+  {
+    id:"advanced", title:"🧠 Advanced Concepts",
+    content:[
+      { h:"CASE Expression",
+        b:`-- Simple CASE
+SELECT name,
+  CASE dept_id
+    WHEN 10 THEN 'Engineering'
+    WHEN 20 THEN 'Marketing'
+    ELSE 'Other'
+  END AS dept_name
+FROM Employees;
+
+-- Searched CASE (more powerful)
+SELECT name, salary,
+  CASE
+    WHEN salary >= 100000 THEN 'Senior'
+    WHEN salary >= 60000  THEN 'Mid'
+    ELSE 'Junior'
+  END AS level
+FROM Employees;
+
+-- CASE in ORDER BY — custom sort
+ORDER BY CASE WHEN dept_id = 10 THEN 0 ELSE 1 END, name;` },
+      { h:"NULL Handling",
+        b:`NULL = unknown/missing. NOT 0. NOT empty string ''.
+
+NULL in expressions:  5 + NULL = NULL  |  NULL = NULL → Unknown (not TRUE!)
+
+Checking NULL:
+  WHERE col = NULL  ← WRONG, always evaluates to Unknown
+  WHERE col IS NULL ← CORRECT
+
+COALESCE(a, b, c) — first non-NULL value (ANSI standard)
+  COALESCE(phone, email, 'No contact')
+
+NULLIF(a, b) — returns NULL if a = b, else returns a
+  1.0 / NULLIF(denominator, 0)  -- safe division by zero
+
+Vendor alternatives to COALESCE:
+  ISNULL(col, default)  — SQL Server
+  NVL(col, default)     — Oracle
+  IFNULL(col, default)  — MySQL` },
+      { h:"Set Operations",
+        b:`UNION     — Combines results, removes duplicates (slower)
+UNION ALL — Combines results, keeps duplicates (faster, preferred when safe)
+INTERSECT — Rows present in BOTH queries
+EXCEPT / MINUS — Rows in first query NOT in second
+
+Rules for all set operations:
+• Same number of columns
+• Corresponding columns must be compatible types
+• Column names come from first query
+
+SELECT name FROM Employees WHERE dept_id = 10
+UNION
+SELECT name FROM Contractors WHERE dept_id = 10;
+
+SELECT product_id FROM AllProducts
+EXCEPT
+SELECT product_id FROM DiscontinuedProducts;` },
+      { h:"CAST & Type Conversion",
+        b:`-- CAST (ANSI standard — always prefer this)
+SELECT CAST('2024-01-15' AS DATE);
+SELECT CAST(salary AS VARCHAR(20));
+SELECT CAST(3.14159 AS DECIMAL(5,2));  -- → 3.14
+
+-- String to number
+SELECT CAST('12345' AS INTEGER);
+
+-- For concatenation with number
+SELECT 'ID: ' || CAST(emp_id AS VARCHAR(10)) FROM Employees;
+
+Implicit conversion: '5' + 3 may work in some DBs but is risky and non-portable.
+Always CAST explicitly for clarity and portability.` },
+      { h:"String & Date Functions (ANSI)",
+        b:`String:
+UPPER(str) / LOWER(str)
+LENGTH(str) / CHAR_LENGTH(str)
+SUBSTRING(str FROM pos FOR len)  -- SUBSTRING('Database' FROM 1 FOR 4) → 'Data'
+TRIM([LEADING|TRAILING|BOTH] char FROM str)
+POSITION('sub' IN str)
+CONCAT(a, b)  or  a || b
+REPLACE(str, from_str, to_str)
+
+Date:
+CURRENT_DATE / CURRENT_TIME / CURRENT_TIMESTAMP
+EXTRACT(YEAR FROM hire_date)
+EXTRACT(MONTH FROM CURRENT_DATE)
+hire_date + INTERVAL '30' DAY
+CURRENT_DATE - INTERVAL '1' YEAR` }
+    ]
+  },
+  {
+    id:"top30", title:"🎯 Top 30 Exam Questions",
+    isQA: true,
+    questions:[
+      { q:"What is the difference between DELETE, TRUNCATE, and DROP?",
+        a:"DELETE (DML): removes specific rows, supports WHERE, can be rolled back, fires triggers, slower.\nTRUNCATE (DDL): removes ALL rows instantly, keeps structure, auto-commits, no triggers, faster.\nDROP (DDL): removes the entire table including structure and all data permanently." },
+      { q:"What are ACID properties? Explain each.",
+        a:"Atomicity: all or nothing — entire transaction succeeds or fully rolls back.\nConsistency: DB moves from one valid state to another; all constraints satisfied.\nIsolation: concurrent transactions don't interfere with each other.\nDurability: committed data persists even after system crashes." },
+      { q:"What is the difference between WHERE and HAVING?",
+        a:"WHERE filters individual rows BEFORE grouping — cannot use aggregate functions.\nHAVING filters groups AFTER GROUP BY — can use aggregates like COUNT, SUM.\nExecution order: WHERE → GROUP BY → HAVING." },
+      { q:"What are the different types of JOINs?",
+        a:"INNER JOIN: only matching rows from both tables.\nLEFT JOIN: all left rows + matching right (NULL for non-matches).\nRIGHT JOIN: all right rows + matching left.\nFULL OUTER JOIN: all rows from both tables.\nCROSS JOIN: cartesian product (every row × every row).\nSELF JOIN: table joined with itself (hierarchies)." },
+      { q:"What is a Primary Key vs a Foreign Key?",
+        a:"Primary Key: uniquely identifies each row. Must be unique + NOT NULL. One per table.\nForeign Key: references the PK of another table to enforce referential integrity. Can be NULL. Multiple allowed per table." },
+      { q:"What is normalization? Explain 1NF, 2NF, 3NF.",
+        a:"Normalization eliminates redundancy and prevents anomalies.\n1NF: atomic values, no repeating groups, unique rows.\n2NF: 1NF + no partial dependency (non-key attrs depend on entire composite PK).\n3NF: 2NF + no transitive dependency (non-key attrs depend only on PK, not other non-key attrs)." },
+      { q:"What is the difference between UNION and UNION ALL?",
+        a:"UNION combines results and removes duplicate rows (slower — requires deduplication step).\nUNION ALL includes all rows including duplicates (faster, preferred when duplicates are acceptable).\nBoth require the same column count and compatible data types." },
+      { q:"What are the SQL isolation levels and what problems do they prevent?",
+        a:"READ UNCOMMITTED: allows dirty reads, non-repeatable reads, phantom reads.\nREAD COMMITTED: prevents dirty reads.\nREPEATABLE READ: prevents dirty + non-repeatable reads.\nSERIALIZABLE: prevents all three (dirty, non-repeatable, phantom). Most restrictive." },
+      { q:"What is a NULL value? How do you handle it?",
+        a:"NULL means unknown or missing — NOT 0 or empty string.\nNULL in arithmetic = NULL. NULL = NULL evaluates to Unknown, not TRUE.\nCheck with IS NULL / IS NOT NULL. NEVER use = NULL.\nCOALESCE(col, default) returns first non-null. NULLIF(a, b) returns NULL if a equals b." },
+      { q:"What is the difference between CHAR and VARCHAR?",
+        a:"CHAR(n): fixed-length — always stores exactly n bytes, right-padded with spaces.\nVARCHAR(n): variable-length — stores actual characters + small overhead.\nCHAR is faster for fixed-size data (country codes). VARCHAR saves space for variable-length data." },
+      { q:"What is a subquery? What is a correlated vs non-correlated subquery?",
+        a:"A subquery is a SELECT nested inside another SQL statement.\nNon-correlated: runs once independently (no reference to outer query).\nCorrelated: references the outer query, executes once per outer row — powerful but potentially slower." },
+      { q:"What is a VIEW? How is it different from a Materialized View?",
+        a:"A VIEW is a virtual table — a saved SQL query with no physical storage. Re-runs query at access time.\nA Materialized View stores results physically, refreshed periodically.\nViews: always fresh, query runs each time. Materialized Views: fast reads but potentially stale data." },
+      { q:"What is the difference between IN, EXISTS, and ANY/ALL?",
+        a:"IN: checks if value matches any in a list/subquery result.\nEXISTS: checks if subquery returns any rows — stops at first match (often faster for large sets).\nANY/SOME: condition true for at least one value. ALL: condition true for every value.\n⚠️ NOT IN fails silently with NULLs in subquery — use NOT EXISTS." },
+      { q:"What are window functions? Give an example.",
+        a:"Window functions compute values across a set of related rows without collapsing them like GROUP BY.\nSyntax: FUNC() OVER (PARTITION BY col ORDER BY col).\nExamples: ROW_NUMBER(), RANK(), SUM() for running total, LAG() to compare with previous row.\nIntroduced in SQL:2003." },
+      { q:"Explain RANK vs DENSE_RANK vs ROW_NUMBER.",
+        a:"ROW_NUMBER: always unique sequential (1,2,3,4,5) — no ties.\nRANK: tied rows get the same rank; next rank skips (1,1,3,4).\nDENSE_RANK: tied rows get the same rank; no skipping (1,1,2,3).\nUse DENSE_RANK when you don't want gaps in ranking after ties." },
+      { q:"What is a CTE (Common Table Expression)?",
+        a:"CTE uses the WITH clause to define a named temporary result set used in a single query.\nImproves readability vs nested subqueries. Supports recursion (WITH RECURSIVE) for trees/hierarchies.\nMultiple CTEs can be chained. Not a temporary table — replaced at query parse time." },
+      { q:"What is referential integrity and what are the ON DELETE options?",
+        a:"Referential integrity ensures FK values always match existing PK values in the parent table.\nON DELETE options: CASCADE (delete child rows), SET NULL (set FK to NULL), RESTRICT (block deletion), NO ACTION (default, similar to RESTRICT), SET DEFAULT." },
+      { q:"What is an index? What is the difference between clustered and non-clustered?",
+        a:"An index is a B-tree structure for fast row lookup (O(log n) vs O(n) full scan).\nClustered index: physically sorts table data — one per table, usually the PK — data IS the index.\nNon-clustered: separate structure with pointers to rows — multiple allowed per table." },
+      { q:"What is BCNF vs 3NF?",
+        a:"3NF allows non-key attributes to determine other non-key attributes IF the determinant is a candidate key.\nBCNF is stricter: for every functional dependency X→Y, X must be a superkey.\nEvery BCNF relation is in 3NF, but not vice versa. BCNF may not always preserve all functional dependencies." },
+      { q:"What is the execution order of a SQL SELECT statement?",
+        a:"FROM/JOINs → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT/OFFSET.\nThis is why SELECT aliases cannot be used in WHERE (alias created at step 5, WHERE runs at step 2).\nHAVING can use aggregates because it runs after GROUP BY." },
+      { q:"What is a SELF JOIN? Give an example.",
+        a:"A self join joins a table with itself using two different aliases.\nClassic use case: find each employee's manager name.\nSELECT e.name AS employee, m.name AS manager FROM Employees e LEFT JOIN Employees m ON e.manager_id = m.emp_id." },
+      { q:"What is COALESCE vs ISNULL vs NULLIF?",
+        a:"COALESCE(a,b,c): ANSI standard — returns first non-null from the list.\nISNULL (SQL Server) / NVL (Oracle) / IFNULL (MySQL): vendor-specific 2-arg versions.\nNULLIF(a,b): returns NULL if a equals b, otherwise returns a. Used to avoid division by zero: NULLIF(denominator, 0)." },
+      { q:"What are stored procedures vs functions?",
+        a:"Functions: must RETURN a value, usable in SELECT, cannot manage transactions.\nStored Procedures: may use OUT params, called with CALL/EXEC, can use COMMIT/ROLLBACK, ideal for business logic.\nBoth are named, reusable, precompiled and stored in the database." },
+      { q:"What is a trigger? When would you use one?",
+        a:"A trigger auto-executes BEFORE or AFTER INSERT/UPDATE/DELETE on a table.\nUse cases: audit logging, enforcing complex business rules, cascading changes.\nRow-level (FOR EACH ROW) fires per affected row. Statement-level fires per SQL statement.\nCaution: hidden logic makes debugging hard; overuse causes performance issues." },
+      { q:"How does DISTINCT work with multiple columns?",
+        a:"DISTINCT applies to the entire row combination in SELECT.\nSELECT DISTINCT city, country returns unique (city, country) pairs — not unique cities alone.\nCOUNT(DISTINCT col) counts unique non-null values in a single column.\nDISTINCT adds processing overhead for deduplication." },
+      { q:"What is a CROSS JOIN? When is it useful?",
+        a:"CROSS JOIN returns the cartesian product — every row from table A × every row from table B.\nNo ON condition is needed.\nUse cases: generating all combinations (all sizes × all colors for a product catalog), creating date dimension tables, test data generation.\nResult size: row_count_A × row_count_B." },
+      { q:"What is BETWEEN and is it inclusive?",
+        a:"BETWEEN x AND y is INCLUSIVE on both ends — equivalent to col >= x AND col <= y.\nWorks with numbers, dates, and strings.\nNOT BETWEEN excludes both endpoints.\nFor dates: BETWEEN '2024-01-01' AND '2024-12-31' includes both Jan 1 and Dec 31." },
+      { q:"What is the difference between aggregate and scalar functions?",
+        a:"Aggregate functions operate on a set of rows and return one value: COUNT, SUM, AVG, MIN, MAX.\nThey cannot be used in WHERE (use HAVING).\nScalar functions operate on one value and return one value: UPPER, LENGTH, ROUND, COALESCE, CAST.\nScalar functions can be used anywhere in a query." },
+      { q:"What is a SAVEPOINT and why use it?",
+        a:"SAVEPOINT creates a named checkpoint within an active transaction.\nROLLBACK TO SAVEPOINT name undoes only work done after that savepoint — not the full transaction.\nUseful for complex operations where you want to retry part of the logic without losing all prior work.\nRELEASE SAVEPOINT removes the checkpoint." },
+      { q:"Explain the LIKE operator and its wildcards.",
+        a:"LIKE performs pattern matching on strings.\n% matches zero or more characters: 'Vi%' matches 'Vikas', 'Vi', 'Vijay'.\n_ matches exactly one character: '_ikas' matches 'Vikas' but not 'Adikas'.\nLeading % (LIKE '%word') cannot use B-tree indexes — causes full scan.\nLIKE 'word%' CAN use an index.\nESCAPE clause defines escape character for literal % or _." }
+    ]
+  }
+];
+
+// ── RENDER NAV ──
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+
+sections.forEach(s => {
+  const a = document.createElement('a');
+  a.className = 'nav-item';
+  a.textContent = s.title;
+  a.href = '#';
+  a.dataset.id = s.id;
+  nav.appendChild(a);
+
+  const sec = document.createElement('div');
+  sec.className = 'section';
+  sec.id = 'sec-' + s.id;
+
+  let html = `<div class="section-title">${s.title}</div>`;
+
+  if (!s.isQA) {
+    s.content.forEach(block => {
+      html += `<div class="card">
+        <div class="card-head">${block.h}</div>
+        <div class="card-body">${escHtml(block.b)}</div>
+      </div>`;
+    });
+  } else {
+    html += `<div class="qa-intro">💡 Click any question to reveal the answer. Most frequently tested SQL exam topics.</div>`;
+    s.questions.forEach((item, i) => {
+      html += `<div class="qa-item" onclick="toggleQ(this)">
+        <div class="qa-q">
+          <span class="qa-num">${i+1}</span>
+          <span class="qa-text">${escHtml(item.q)}</span>
+          <span class="qa-arrow">▼</span>
+        </div>
+        <div class="qa-a">${escHtml(item.a)}</div>
+      </div>`;
+    });
+  }
+
+  sec.innerHTML = html;
+  main.appendChild(sec);
+});
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleQ(el) {
+  el.classList.toggle('open');
+}
+
+function activate(id) {
+  document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + id));
+}
+
+nav.addEventListener('click', e => {
+  e.preventDefault();
+  const item = e.target.closest('.nav-item');
+  if (item) activate(item.dataset.id);
+});
+
+// Activate first section
+activate(sections[0].id);
+</script>
+</body>
+</html>
